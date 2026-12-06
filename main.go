@@ -97,7 +97,7 @@ func main() {
 	//      os.Exit(1)
 	// }
 
-	// Initialize Handler intance
+	// Initialize Handler instance
 	e := events.NewEventStreamer()
 	handler := nsm.New(cfg, log, kubeconfigHandler, e)
 	handler = adapter.AddLogger(log, handler)
