@@ -62,8 +62,14 @@ func (mesh *Mesh) ApplyOperation(ctx context.Context, opReq adapter.OperationReq
 	switch opReq.OperationName {
 	case internalconfig.NSMMeshOperation:
 		go func(hh *Mesh, ee *meshes.EventsResponse) {
-			version := string(operations[opReq.OperationName].Versions[0])
-			stat, err := hh.installNSMMesh(opReq.IsDeleteOperation, version, opReq.Namespace, kubeConfigs)
+			stat := status.Installing
+			if opReq.IsDeleteOperation {
+				stat = status.Removing
+			}
+			version, err := nsmVersion(operations)
+			if err == nil {
+				stat, err = hh.installNSMMesh(opReq.IsDeleteOperation, version, opReq.Namespace, kubeConfigs)
+			}
 			if err != nil {
 				summary := fmt.Sprintf("Error while %s NSM service mesh", stat)
 				e.Details = err.Error()
@@ -103,11 +109,17 @@ func (mesh *Mesh) ApplyOperation(ctx context.Context, opReq adapter.OperationReq
 		}(mesh, e)
 	case internalconfig.NSMICMPResponderSampleApp, internalconfig.NSMVPPICMPResponderSampleApp, internalconfig.NSMVPMSampleApp:
 		go func(hh *Mesh, ee *meshes.EventsResponse) {
-			version := string(operations[internalconfig.NSMMeshOperation].Versions[0])
 			// chart := operations[opReq.OperationName].AdditionalProperties[internalconfig.HelmChart]
 			appName := operations[opReq.OperationName].AdditionalProperties[common.ServiceName]
 
-			stat, err := hh.installNSMSampleApp(opReq.IsDeleteOperation, version, opReq.Namespace, kubeConfigs)
+			stat := status.Installing
+			if opReq.IsDeleteOperation {
+				stat = status.Removing
+			}
+			version, err := nsmVersion(operations)
+			if err == nil {
+				stat, err = hh.installNSMSampleApp(opReq.IsDeleteOperation, version, opReq.Namespace, kubeConfigs)
+			}
 			if err != nil {
 				summary := fmt.Sprintf("Error while %s %s application", stat, appName)
 				e.Details = err.Error()
@@ -146,6 +158,16 @@ func (mesh *Mesh) ApplyOperation(ctx context.Context, opReq adapter.OperationReq
 	}
 
 	return nil
+}
+
+// nsmVersion returns the NSM version to install. The list is empty when the
+// adapter could not read the releases from GitHub at startup.
+func nsmVersion(operations adapter.Operations) (string, error) {
+	op := operations[internalconfig.NSMMeshOperation]
+	if op == nil || len(op.Versions) == 0 {
+		return "", ErrFetchNSMVersions()
+	}
+	return string(op.Versions[0]), nil
 }
 
 func (mesh *Mesh) streamErr(summary string, e *meshes.EventsResponse, err error) {

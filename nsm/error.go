@@ -58,6 +58,10 @@ var (
 	// ErrLoadNamespaceCode implies error while finding namespace
 	ErrLoadNamespaceCode = "1015"
 
+	// ErrFetchNSMVersionsCode represents the error which is generated
+	// when no NSM version is known
+	ErrFetchNSMVersionsCode = "1016"
+
 	// ErrOpInvalid represents the errors which are generated
 	// when an invalid operation is requested
 	ErrOpInvalid = errors.New(ErrOpInvalidCode, errors.Alert, []string{"Invalid operation"}, []string{}, []string{}, []string{})
@@ -121,4 +125,13 @@ func ErrCustomOperation(err error) error {
 // ErrLoadNamespace implies error while finding namespace
 func ErrLoadNamespace(err error, str string) error {
 	return errors.New(ErrLoadNamespaceCode, errors.Alert, []string{"Error while labeling namespace:", str}, []string{err.Error()}, []string{}, []string{})
+}
+
+// ErrFetchNSMVersions is the error when the list of NSM versions is empty
+func ErrFetchNSMVersions() error {
+	return errors.New(ErrFetchNSMVersionsCode, errors.Alert,
+		[]string{"No NSM version is available"},
+		[]string{"The adapter did not find an NSM release on GitHub when it started"},
+		[]string{"api.github.com was not reachable or its rate limit was hit"},
+		[]string{"Check that the adapter can reach api.github.com, then restart it"})
 }

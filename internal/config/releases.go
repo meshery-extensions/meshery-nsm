@@ -37,7 +37,7 @@ func getLatestReleaseNames(limit int) ([]adapter.Version, error) {
 	}
 
 	// Filter out the rc releases
-	result := make([]adapter.Version, limit)
+	result := make([]adapter.Version, 0, len(releases))
 	r, err := regexp.Compile(`\d+(\.\d+){2,}`)
 	if err != nil {
 		return []adapter.Version{}, ErrGetLatestReleaseNames(err)
