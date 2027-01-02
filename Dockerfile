@@ -12,14 +12,16 @@ RUN go mod download && go mod verify
 COPY main.go main.go
 COPY internal/ internal/
 COPY nsm/ nsm/
-# Build
-RUN CGO_ENABLED=0 GOOS=linux GO111MODULE=on go build -trimpath -ldflags="-w -s -X main.version=$VERSION -X main.gitsha=$GIT_COMMITSHA" -a -o meshery-nsm main.go
+# Build into the runtime config directory so the whole directory can be
+# copied with nonroot ownership (classic builders create WORKDIR as root,
+# which would leave ~/.meshery/bin unwritable for the nonroot runtime)
+RUN mkdir -p /home/nonroot/.meshery/bin && CGO_ENABLED=0 GOOS=linux GO111MODULE=on go build -trimpath -ldflags="-w -s -X main.version=$VERSION -X main.gitsha=$GIT_COMMITSHA" -a -o /home/nonroot/.meshery/meshery-nsm main.go
 
 # Use distroless as minimal base image to package the manager binary
 # Refer to https://github.com/GoogleContainerTools/distroless for more details
 FROM gcr.io/distroless/static:nonroot
 ENV DISTRO="debian"
+COPY --from=builder --chown=nonroot:nonroot /home/nonroot/.meshery/ /home/nonroot/.meshery/
 WORKDIR /home/nonroot/.meshery
-COPY --from=builder --chown=nonroot:nonroot /build/meshery-nsm .
 USER nonroot:nonroot
 ENTRYPOINT ["./meshery-nsm"]
