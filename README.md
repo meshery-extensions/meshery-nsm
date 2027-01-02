@@ -17,6 +17,37 @@
 [![CII Best Practices](https://bestpractices.coreinfrastructure.org/projects/3564/badge)](https://bestpractices.coreinfrastructure.org/projects/3564)
 [![support: community](https://img.shields.io/badge/support-community-003b9f)](https://github.com/meshery/meshery/blob/master/GOVERNANCE.md#extensions-githubcommeshery-extensions)
 
+## About the NSM Adapter
+
+The Meshery Adapter for Network Service Mesh is a gRPC adapter that enables Meshery to manage [Network Service Mesh (NSM)](https://networkservicemesh.io/) deployments. Meshery Server communicates with the adapter over gRPC on port `10004`.
+
+The adapter supports the following operations:
+
+- **Lifecycle management:** install and uninstall Network Service Mesh. The adapter offers the latest NSM releases as installable versions.
+- **NSM sample applications:** deploy and remove the ICMP Responder, VPP ICMP Responder, and VPN sample applications, which demonstrate how Network Service Mesh connects clients to network services over virtual wires (vWires).
+- **Common sample applications:** deploy and remove the BookInfo, HTTPBin, ImageHub, and EmojiVoto sample applications.
+- **Custom operations:** apply and remove user-supplied Kubernetes manifests.
+- **SMI conformance:** run the Service Mesh Interface (SMI) conformance test.
+
+For adapter details, sample application walkthroughs, and verification steps, see the [Meshery Adapter for Network Service Mesh documentation](https://docs.meshery.io/extensions/adapters/nsm/).
+
+### Running the adapter locally
+
+Run the adapter directly with Go:
+
+```bash
+make run
+```
+
+Or build and run it as a container, publishing the adapter's gRPC port:
+
+```bash
+make docker
+make docker-run
+```
+
+Set `DEBUG=true` to enable debug logging (the `make run` and `make docker-run` targets already do this).
+
 <p style="clear:both;">
 <h2><a href="https://meshery.io/">Meshery</a></h2>
 <a href="https://meshery.io"><img src="img/readme/meshery-logo.svg"
